@@ -93,6 +93,9 @@ export function relaunchWithWasmRuntimeFlagsIfNeeded(scriptPath: string): void {
   if (processHasWasmRuntimeFlags()) return;
   if (process.env[RELAUNCH_GUARD_ENV]) return;
   if (process.env.CODEGRAPH_NO_RELAUNCH) return;
+  // Bun uses JavaScriptCore — the turboshaft Zone OOM the relaunch exists to
+  // dodge is V8-specific, and `--liftoff-only` would be rejected by Bun.
+  if ('bun' in process.versions) return;
 
   const argv = buildRelaunchArgv(scriptPath, process.argv.slice(2));
   const result = spawnSync(process.execPath, argv, {

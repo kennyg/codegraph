@@ -17,6 +17,7 @@ import {
   writeSync,
 } from 'fs';
 import { clamp, validatePathWithinRoot, validateProjectPath } from '../utils';
+import { backendInfo } from '../db/sqlite-adapter';
 import { tmpdir } from 'os';
 import { join } from 'path';
 
@@ -1963,9 +1964,8 @@ export class ToolHandler {
       `**Database size:** ${(stats.dbSizeBytes / 1024 / 1024).toFixed(2)} MB`,
     ];
 
-    // Surface the active SQLite backend (node:sqlite, Node's built-in real
-    // SQLite — full WAL + FTS5, no native build).
-    lines.push(`**Backend:** node:sqlite (Node built-in) — full WAL + FTS5`);
+    const { module: backendModule, runtime: backendRuntime } = backendInfo(cg.getBackend());
+    lines.push(`**Backend:** ${backendModule} (${backendRuntime} built-in) — full WAL + FTS5`);
 
     // Effective journal mode. 'wal' ⇒ concurrent reads never block on a writer;
     // anything else ⇒ they can ("database is locked"). node:sqlite supports WAL
